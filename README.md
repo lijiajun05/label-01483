@@ -4,13 +4,26 @@
 
 ## 快速开始
 
+### Docker Compose 一键启动（推荐）
+
+```bash
+# 一键构建并启动所有服务
+docker-compose up --build
+```
+
+访问：
+- 前端：http://localhost:8081
+- 后端 API：http://localhost:8080/api
+
+### 传统本地开发方式
+
 1. 安装并启动 MySQL 8.0，创建数据库并导入 `mysql/init/init.sql`。
 2. 在 `backend` 中按 `src/main/resources/application.yml` 配置数据源后执行 `mvn spring-boot:run`。
 3. 在 `frontend-user` 中执行 `npm install` 与 `npm run dev`。
 
 访问：前端 http://localhost:5173 ，后端 API http://localhost:8080/api 。
 
-更详细的说明见 [本地开发](#本地开发)。
+更详细的说明见 [本地开发](#本地开发) 和 [Docker部署](#Docker部署)。
 
 ## 测试账号
 
@@ -210,6 +223,56 @@ API地址 http://localhost:8080
 1. 构建前端：`cd frontend-user && npm install && npm run build`。
 2. 将 `dist` 目录内容部署到 Nginx 的站点根目录（与 `frontend-user/nginx.conf` 中 `root` 一致，可按需修改路径）。
 3. 将 `nginx.conf` 纳入 Nginx 配置（如 `include` 到 `conf.d/`），确保本机已启动 MySQL 与后端（默认监听 8080）。上游地址在配置中默认为 `127.0.0.1:8080`；若后端仅在 Docker 中以服务名 `backend` 暴露，可把 `upstream appstore_backend` 改为 `server backend:8080` 等。
+
+## Docker部署
+
+### 项目结构更新
+
+项目现已支持 Docker Compose 一键部署，新增文件如下：
+
+```
+app-store-h5/
+├── backend/
+│   └── Dockerfile              # 后端服务 Dockerfile
+├── frontend-user/
+│   └── Dockerfile              # 前端服务 Dockerfile
+└── docker-compose.yml          # Docker Compose 配置文件
+```
+
+### Docker 操作命令
+
+```bash
+# 构建并启动所有服务
+docker-compose up --build
+
+# 后台运行
+docker-compose up -d --build
+
+# 查看日志
+docker-compose logs -f
+
+# 停止服务
+docker-compose down
+
+# 停止服务并清除数据卷（慎用！）
+docker-compose down -v
+
+# 单独重启某个服务
+docker-compose restart backend
+docker-compose restart frontend
+```
+
+### 服务说明
+
+- **MySQL 服务**: 数据库服务，端口 3306，数据持久化存储在 `mysql-data` 数据卷中
+- **Backend 服务**: Spring Boot 后端服务，端口 8080
+- **Frontend 服务**: Vue 3 前端服务（Nginx），端口 8081
+
+### 配置说明
+
+- 数据库初始化脚本 `mysql/init/init.sql` 会在第一次启动时自动执行
+- 后端配置通过环境变量注入，自动连接到 MySQL 服务
+- 前端 Nginx 配置已优化，支持 API 代理和静态资源缓存
 
 ## 相关文档
 
