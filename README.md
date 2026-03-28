@@ -4,6 +4,22 @@
 
 ## 快速开始
 
+### 方式一：Docker Compose 一键启动（推荐）
+
+确保已安装 Docker 和 Docker Compose，然后执行：
+
+```bash
+docker-compose up -d
+```
+
+访问：
+- 前端：http://localhost:8081
+- 后端 API：http://localhost:8080/api
+
+更多 Docker 相关操作见 [Docker Compose 部署](#docker-compose-部署)。
+
+### 方式二：本地开发
+
 1. 安装并启动 MySQL 8.0，创建数据库并导入 `mysql/init/init.sql`。
 2. 在 `backend` 中按 `src/main/resources/application.yml` 配置数据源后执行 `mvn spring-boot:run`。
 3. 在 `frontend-user` 中执行 `npm install` 与 `npm run dev`。
@@ -98,63 +114,7 @@
 - ✅ **交互动画** - 悬停效果、过渡动画、加载状态
 - ✅ **本地资源** - 图标、截图使用本地SVG资源
 
-## 项目结构
 
-```
-app-store-h5/
-├── backend/                    # 后端服务 (Spring Boot)
-│   ├── src/main/java/com/appstore/
-│   │   ├── controller/         # 控制器
-│   │   │   ├── AppController.java
-│   │   │   ├── DownloadController.java
-│   │   │   ├── UserController.java
-│   │   │   └── VersionController.java
-│   │   ├── service/            # 服务层
-│   │   ├── mapper/             # 数据访问层
-│   │   ├── entity/             # 实体类
-│   │   ├── dto/                # 数据传输对象
-│   │   ├── interceptor/        # 拦截器
-│   │   │   ├── AuthInterceptor.java      # JWT认证
-│   │   │   └── RateLimitInterceptor.java # IP限流
-│   │   ├── config/             # 配置类
-│   │   ├── exception/          # 异常处理
-│   │   └── util/               # 工具类
-│   └── src/main/resources/
-│       ├── application.yml
-│       └── static/images/      # 静态图片资源
-│           ├── apps/           # 应用图标 (SVG)
-│           ├── screenshots/    # 应用截图 (SVG)
-│           ├── default-icon.svg
-│           └── default-screenshot.svg
-│
-├── frontend-user/              # 前端用户端 (Vue 3)
-│   └── src/
-│       ├── api/                # API请求
-│       ├── components/         # 公共组件
-│       │   ├── AppCard.vue
-│       │   ├── DownloadProgress.vue
-│       │   ├── FilterPanel.vue
-│       │   ├── LazyImage.vue
-│       │   ├── LoginDialog.vue
-│       │   ├── QuickLinks.vue
-│       │   ├── SearchBar.vue
-│       │   ├── VersionSelector.vue
-│       │   └── icons/
-│       ├── stores/             # Pinia状态管理
-│       │   ├── app.js
-│       │   ├── download.js
-│       │   └── user.js
-│       └── views/              # 页面视图
-│           ├── AppList.vue
-│           ├── AppDetail.vue
-│           └── DownloadHistory.vue
-│
-├── mysql/init/init.sql         # 数据库初始化
-├── docs/                       # 文档
-│   ├── api_documentation.md
-│   ├── project_design.md
-│   └── test_report.md
-```
 
 ## API接口
 
@@ -209,7 +169,112 @@ API地址 http://localhost:8080
 
 1. 构建前端：`cd frontend-user && npm install && npm run build`。
 2. 将 `dist` 目录内容部署到 Nginx 的站点根目录（与 `frontend-user/nginx.conf` 中 `root` 一致，可按需修改路径）。
-3. 将 `nginx.conf` 纳入 Nginx 配置（如 `include` 到 `conf.d/`），确保本机已启动 MySQL 与后端（默认监听 8080）。上游地址在配置中默认为 `127.0.0.1:8080`；若后端仅在 Docker 中以服务名 `backend` 暴露，可把 `upstream appstore_backend` 改为 `server backend:8080` 等。
+3. 将 `nginx.conf` 纳入 Nginx 配置（如 `include` 到 `conf.d/`），确保本机已启动 MySQL 与后端（默认监听 8080）。若部署在本机，需将 `nginx.conf` 中的 `upstream appstore_backend` 改为 `server 127.0.0.1:8080`。
+
+## Docker Compose 部署
+
+### 环境要求
+
+- Docker 20.10+
+- Docker Compose 2.0+
+
+### 服务说明
+
+Docker Compose 包含以下服务：
+
+| 服务名 | 端口映射 | 说明 |
+|--------|----------|------|
+| mysql | 3306:3306 | MySQL 8.0 数据库 |
+| backend | 8080:8080 | Spring Boot 后端服务 |
+| frontend | 8081:80 | Nginx 前端服务 |
+
+### 常用命令
+
+```bash
+# 构建并启动所有服务（后台运行）
+docker-compose up -d
+
+# 查看服务状态
+docker-compose ps
+
+# 查看服务日志
+docker-compose logs -f [服务名]
+
+# 停止所有服务
+docker-compose stop
+
+# 停止并移除容器、网络
+docker-compose down
+
+# 停止并移除容器、网络、镜像
+docker-compose down --rmi all
+
+# 停止并移除容器、网络、镜像、数据卷（慎用！会清除数据库数据）
+docker-compose down --rmi all -v
+
+# 重新构建指定服务
+docker-compose build [服务名]
+
+# 重新构建并启动服务
+docker-compose up -d --build
+```
+
+### 数据持久化
+
+MySQL 数据通过 Docker 卷 `mysql-data` 持久化，即使容器被删除，数据也会保留。如需清除所有数据，请执行：
+
+```bash
+docker-compose down -v
+```
+
+### 配置说明
+
+- 数据库配置：默认用户名 `root`，密码 `123456`，数据库名 `appstore`
+- 后端配置：通过环境变量注入数据源配置，自动连接到 mysql 服务
+- 前端配置：Nginx 反向代理 `/api` 和 `/images` 请求到后端服务
+
+## 项目结构
+
+```
+app-store-h5/
+├── backend/                    # 后端服务 (Spring Boot)
+│   ├── src/main/java/com/appstore/
+│   │   ├── controller/         # 控制器
+│   │   ├── service/            # 服务层
+│   │   ├── mapper/             # 数据访问层
+│   │   ├── entity/             # 实体类
+│   │   ├── dto/                # 数据传输对象
+│   │   ├── interceptor/        # 拦截器
+│   │   ├── config/             # 配置类
+│   │   ├── exception/          # 异常处理
+│   │   └── util/               # 工具类
+│   ├── src/main/resources/
+│   │   ├── application.yml
+│   │   └── static/images/      # 静态图片资源
+│   ├── pom.xml
+│   └── Dockerfile              # 后端 Docker 镜像构建文件
+│
+├── frontend-user/              # 前端用户端 (Vue 3)
+│   ├── src/
+│   │   ├── api/                # API请求
+│   │   ├── components/         # 公共组件
+│   │   ├── stores/             # Pinia状态管理
+│   │   └── views/              # 页面视图
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── nginx.conf              # Nginx 配置文件
+│   └── Dockerfile              # 前端 Docker 镜像构建文件
+│
+├── mysql/init/init.sql         # 数据库初始化脚本
+│
+├── docs/                       # 文档
+│   ├── api_documentation.md
+│   ├── project_design.md
+│   └── test_report.md
+│
+├── docker-compose.yml          # Docker Compose 编排文件
+└── README.md
+```
 
 ## 相关文档
 
