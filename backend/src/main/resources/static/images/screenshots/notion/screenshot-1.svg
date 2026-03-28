@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="60" height="300" fill="#F7F6F3"/>
+  <rect x="10" y="15" width="40" height="25" rx="4" fill="#E3E2E0"/>
+  <rect x="10" y="50" width="40" height="20" rx="3" fill="rgba(0,0,0,0.05)"/>
+  <rect x="10" y="80" width="40" height="20" rx="3" fill="rgba(0,0,0,0.05)"/>
+  <rect x="10" y="110" width="40" height="20" rx="3" fill="rgba(0,0,0,0.05)"/>
+  <rect x="80" y="30" width="300" height="40" rx="4" fill="#F7F6F3"/>
+  <text x="95" y="57" fill="#37352F" font-size="20" font-family="sans-serif" font-weight="bold">📝 我的笔记</text>
+  <rect x="80" y="90" width="300" height="30" rx="4" fill="rgba(0,0,0,0.03)"/>
+  <text x="95" y="112" fill="#787774" font-size="14" font-family="sans-serif">开始输入内容...</text>
+  <rect x="80" y="140" width="300" height="60" rx="4" fill="#F1F1EF"/>
+  <rect x="95" y="155" width="200" height="12" rx="2" fill="#37352F" opacity="0.7"/>
+  <rect x="95" y="175" width="150" height="10" rx="2" fill="#787774" opacity="0.5"/>
+  <rect x="80" y="220" width="140" height="60" rx="4" fill="#FDEBEC"/>
+  <rect x="230" y="220" width="150" height="60" rx="4" fill="#EBF5EC"/>
+</svg>

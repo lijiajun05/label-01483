@@ -1,0 +1,88 @@
+# ===========================
+# OS 系统文件
+# ===========================
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ===========================
+# IDE - IntelliJ / WebStorm / IDEA
+# ===========================
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# ===========================
+# IDE - 其他
+# ===========================
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ===========================
+# Java / Maven (backend)
+# ===========================
+backend/target/
+backend/*.jar
+backend/*.war
+backend/*.class
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+backend/logs/
+
+# ===========================
+# Vue / Vite (frontend-user)
+# ===========================
+frontend-user/node_modules/
+frontend-user/dist/
+frontend-user/.vite/
+
+# ===========================
+# 日志文件
+# ===========================
+logs/
+*.log
+*.log.*
+*.gz
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ===========================
+# 环境配置
+# ===========================
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ===========================
+# 测试覆盖率
+# ===========================
+coverage/
+.nyc_output/
+
+# ===========================
+# 缓存目录
+# ===========================
+.cache/
+.parcel-cache/
+
+# ===========================
+# 其他
+# ===========================
+*.bak
+*.tmp
+*.temp
+*~
